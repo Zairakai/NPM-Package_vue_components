@@ -98,9 +98,10 @@ teardown() {
     done
 }
 
-@test "the README shows the icon, not the banner, and folds its long sections in details" {
-    assert_file_contains "${PROJECT_ROOT}/README.md" "assets/icon.png"
-    assert_file_not_contains "${PROJECT_ROOT}/README.md" "banner"
+@test "the README opens with the banner and folds its long sections in details" {
+    assert_file_contains "${PROJECT_ROOT}/README.md" "assets/banner.png"
+    run head -n 1 "${PROJECT_ROOT}/README.md"
+    [[ "$output" == '<p align="center">' ]]
     assert_file_contains "${PROJECT_ROOT}/README.md" "<details>"
     assert_file_contains "${PROJECT_ROOT}/README.md" "<summary>"
 }

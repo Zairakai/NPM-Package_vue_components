@@ -1,0 +1,12 @@
+{
+  "Content": "Text content, typography and code.",
+  "Data": "Tables, lists and data loading.",
+  "Display": "Cards, badges, accordions and other ways to show content.",
+  "Feedback": "Alerts, toasts, progress and banners.",
+  "Form": "Inputs, rich inputs and form helpers.",
+  "Layout": "Page structure and application shell.",
+  "Medias": "Images, video, audio and galleries.",
+  "Navigation": "Tabs, pagination, trees, palettes and links.",
+  "Overlay": "Dialogs, drawers, popovers, menus and tooltips.",
+  "Utility": "Small helpers: theme, share, countdown."
+}

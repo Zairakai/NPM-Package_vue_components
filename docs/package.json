@@ -2,20 +2,21 @@
   "name": "vue-components-docs",
   "private": true,
   "type": "module",
+  "description": "The documentation site of @zairakai/vue-components, generated from the files of the package.",
   "scripts": {
     "generate": "node scripts/generate.mjs",
-    "dev": "npm run generate && vitepress dev",
-    "build": "npm run generate && vitepress build",
-    "preview": "vitepress preview"
+    "build": "node scripts/generate.mjs && NODE_ENV=production astro build",
+    "dev": "node scripts/generate.mjs && astro dev"
   },
-  "devDependencies": {
-    "@zairakai/mithril-scss": "^1.2.0",
-    "sass": "^1.99.0",
-    "vitepress": "1.6.4",
-    "vue-docgen-api": "4.79.2",
-    "vue-router": "^5.0.3"
-  },
-  "overrides": {
-    "vite": "^6.4.3"
+  "dependencies": {
+    "@astrojs/markdown-remark": "7.3.10",
+    "@astrojs/starlight": "0.43.2",
+    "@astrojs/vue": "7.1.6",
+    "@zairakai/mithril-scss": "^1.2.4",
+    "astro": "7.4.13",
+    "rehype-external-links": "3.0.0",
+    "sass": "^1.108.2",
+    "shiki": "4.6.0",
+    "vue-docgen-api": "4.79.2"
   }
 }

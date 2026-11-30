@@ -1,0 +1,27 @@
+// The styles of the live examples are the component styles of @zairakai/mithril-scss,
+// limited to .zk-demo so they do not touch the classes of the site.
+@use "@zairakai/mithril-scss/components" with (
+  $scope: ".zk-demo"
+);
+
+// The colors of the site are the blue-grey of the mithril-scss theme.
+:root {
+  --sl-color-accent-low: #cfd8dc;
+  --sl-color-accent: #546e7a;
+  --sl-color-accent-high: #263238;
+}
+
+:root[data-theme="dark"] {
+  --sl-color-accent-low: #263238;
+  --sl-color-accent: #78909c;
+  --sl-color-accent-high: #cfd8dc;
+}
+
+.zk-demo {
+  padding: 1rem;
+  margin: 1rem 0;
+  color: var(--on-surface);
+  background: var(--surface);
+  border: 1px solid var(--zk-border);
+  border-radius: var(--zk-radius-lg);
+}

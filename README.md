@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://gitlab.com/zairakai/npm-packages/vue-components/-/raw/main/assets/icon.png" alt="Vue Components" width="160">
+  <img src="https://gitlab.com/zairakai/npm-packages/vue-components/-/raw/main/assets/banner.png" alt="Vue Components: reusable, accessible Vue 3 components" width="720">
 </p>
 
 # Vue Components
@@ -19,61 +19,17 @@
 
 Collection of reusable Vue 3 components: TypeScript, v-model, WAI-ARIA.
 
-**Documentation: [vue-components-46b2bb.gitlab.io][docs]**
-
----
-
 ## Install
 
 ```bash
 npm install @zairakai/vue-components
 ```
 
----
-
-## Usage
-
-### Plugin
-
-```typescript
-import { createApp } from 'vue'
-import VueComponentsPlugin from '@zairakai/vue-components'
-
-const app = createApp(App)
-app.use(VueComponentsPlugin)
-app.mount('#app')
-```
-
-With a custom prefix:
-
-```typescript
-app.use(VueComponentsPlugin, { prefix: 'Zk' })
-// ZkFormInput, ZkLayoutContainer, etc.
-```
-
-### Import by category
-
-<details>
-<summary>Imports of each category</summary>
-
-```typescript
-import { FormInput, FormButton } from '@zairakai/vue-components/Form'
-import { LayoutContainer, LayoutRow } from '@zairakai/vue-components/Layout'
-import { ContentHeading, ContentParagraph } from '@zairakai/vue-components/Content'
-import { MediaImage, MediaVideo } from '@zairakai/vue-components/Medias'
-```
-
-</details>
-
----
-
 ## Documentation
 
-The [documentation site][docs] has a page for every component (description, usage, props, events and slots, generated from the source), the guides and the theming contract. Build it with `cd docs && npm ci && npm run dev`. It is published with GitLab Pages from `main`, with the documentation of every released version (selector at the top right, `next` is `main`) and the live examples styled with `@zairakai/mithril-scss`.
+The [documentation site][docs] has a [getting started guide](https://vue-components-46b2bb.gitlab.io/guides/getting-started/) (the plugin, the import by category, v-model), a page for every component (description, usage, props, events and slots, generated from the source), the guides and the theming contract. It is published with GitLab Pages from `main`, with the documentation of every released version (selector at the top right, `next` is `main`) and the live examples styled with `@zairakai/mithril-scss`. Build it with `cd docs && npm ci && npm run dev`: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
-The components ship no style: they give the markup, the WAI-ARIA, the keyboard and the behaviour, and use the web platform first (native `dialog`, Popover API, `details name`, `progress`, `search`, real links) with a script fallback when the browser lacks a feature. See `docs/theming.md` and `docs/browser-support.md`.
-
----
+The components ship no style: they give the markup, the WAI-ARIA, the keyboard and the behaviour, and use the web platform first (native `dialog`, Popover API, `details name`, `progress`, `search`, real links) with a script fallback when the browser lacks a feature. See the guides [Theming](https://vue-components-46b2bb.gitlab.io/guides/theming/) and [Browser support](https://vue-components-46b2bb.gitlab.io/guides/browser-support/).
 
 ## Categories
 
@@ -95,8 +51,6 @@ The components ship no style: they give the markup, the WAI-ARIA, the keyboard a
 
 </details>
 
----
-
 ## Development
 
 ```bash
@@ -107,17 +61,13 @@ make test-coverage   # run vitest with coverage
 
 See [CONTRIBUTING.md](./CONTRIBUTING.md) for the full development workflow.
 
----
-
-## Getting Help
+## Getting help
 
 [![License][license-badge]][license]
 [![Security Policy][security-badge]][security]
 [![Issues][issues-badge]][issues]
 
-**Made with ❤️ by [Zairakai][ecosystem]**
-
-<!-- Reference Links -->
+Made by [Zairakai][ecosystem].
 
 ## Statistics
 
