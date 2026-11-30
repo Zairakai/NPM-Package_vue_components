@@ -1,4 +1,9 @@
-# Getting started
+---
+title: Getting started
+description: Install the library, register the components and import what you need.
+sidebar:
+  order: 1
+---
 
 ## Install
 
@@ -34,7 +39,7 @@ app.use(VueComponents, {
 
 ## No style
 
-The components ship no CSS. They give the markup, the accessibility and the behaviour, and a stable class and `data-*` state on every part. See [Theming](/theming).
+The components ship no CSS. They give the markup, the accessibility and the behaviour, and a stable class and `data-*` state on every part. See [Theming](../theming/).
 
 ## v-model works with or without
 
@@ -47,4 +52,4 @@ Every component that has a value works as a controlled component when you give i
 
 ## The web platform first
 
-The components use the native element when the browser has it and a script when it does not: [Browser support](/browser-support) lists the features and what each component falls back to.
+The components use the native element when the browser has it and a script when it does not: [Browser support](../browser-support/) lists the features and what each component falls back to.

@@ -1,15 +1,20 @@
-# State in the URL and data from a server
+---
+title: State in the URL and data from a server
+description: Keep the state of a component in the URL, and load data from a server.
+sidebar:
+  order: 3
+---
 
 What a visitor may want to share, bookmark or reload belongs in the URL. The components that have such a state take a `queryParam` prop.
 
-| Component | Prop | Example |
-| :--- | :--- | :--- |
-| `NavigationTabs` | `queryParam` | `?tab=billing` |
-| `NavigationPagination` | `queryParam` | `?page=3` (real links) |
-| `NavigationStepper` | `queryParam` | `?step=2` |
-| `DisplayAccordion` | `queryParam` | `?faq=shipping`, or `?faq=a,b` when `multiple` |
-| `OverlayModal`, `OverlayDrawer` | `queryParam` | `?dialog=1` |
-| `DataTable` | `queryPrefix` | `?t_page=2&t_sort=name&t_dir=desc&t_q=ada&t_f_status=open` |
+| Component                       | Prop          | Example                                                    |
+| :------------------------------ | :------------ | :--------------------------------------------------------- |
+| `NavigationTabs`                | `queryParam`  | `?tab=billing`                                             |
+| `NavigationPagination`          | `queryParam`  | `?page=3` (real links)                                     |
+| `NavigationStepper`             | `queryParam`  | `?step=2`                                                  |
+| `DisplayAccordion`              | `queryParam`  | `?faq=shipping`, or `?faq=a,b` when `multiple`             |
+| `OverlayModal`, `OverlayDrawer` | `queryParam`  | `?dialog=1`                                                |
+| `DataTable`                     | `queryPrefix` | `?t_page=2&t_sort=name&t_dir=desc&t_q=ada&t_f_status=open` |
 
 The parameter that has its default value is left out of the URL. The other parameters are kept. The back button works.
 
@@ -21,7 +26,8 @@ By default the components use the History API. To use your router, give the plug
 app.use(VueComponents, {
   queryAdapter: {
     read: () => new URLSearchParams(router.currentRoute.value.query),
-    write: (params, mode) => router[mode]({ query: Object.fromEntries(params) }),
+    write: (params, mode) =>
+      router[mode]({ query: Object.fromEntries(params) }),
     subscribe: (listener) => router.afterEach(listener),
   },
 })
@@ -45,7 +51,9 @@ import { ref } from 'vue'
 import { fetchFetcher, useRemoteData } from '@zairakai/vue-components'
 
 const params = ref({})
-const { data, loading } = useRemoteData(fetchFetcher('/api/users'), params, { debounce: 250 })
+const { data, loading } = useRemoteData(fetchFetcher('/api/users'), params, {
+  debounce: 250,
+})
 </script>
 
 <template>
