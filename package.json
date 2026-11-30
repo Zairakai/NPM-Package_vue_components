@@ -151,7 +151,7 @@
     "@vue/language-core": "3.3.10",
     "@vue/test-utils": "^2.6.0",
     "@vue/tsconfig": "^0.9.1",
-    "@zairakai/js-dev-tools": "^4.6.1",
+    "@zairakai/js-dev-tools": "^4.7.0",
     "jsdom": "^30.1.3",
     "knip": "^6.48.0",
     "sort-package-json": "^4.1.0",
