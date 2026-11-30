@@ -1,187 +1,164 @@
-// Generates the API pages of every component from the source, so that they cannot drift from the code.
-// Run: npm run generate (from docs/). The pages are written in docs/components/ and are not committed.
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+// Writes the pages of the documentation, then the assets that the site shows. This file is the same in every package: it
+// is published by the setup (`setup-project.sh --publish=docs`) and a project does not edit it.
+//
+//   node docs/scripts/generate.mjs
+//
+// The pages come from three places, in this order:
+//   docs/scripts/pages.mjs      the pages that this package alone can write (optional): its default export receives
+//                               { root, dataDir, site, banner, highlight, version, latest, siteRoot } and returns
+//                               { pages: Map<path, Markdown>, note?: string, skipMenu?: string[] }
+//                               (skipMenu: folders of pages whose group of the menu the package writes itself)
+//   docs/data/guides/*.md       the guides, written by hand, with their own front matter
+//   a home page                 docs/data/index.md if there is one, else made from package.json, unless pages.mjs wrote one
+//
+// Environment (all optional):
+//   DOCS_VERSION    the version this build documents; "next" for the state of main (default: the one of package.json)
+//   DOCS_LATEST     the latest released version, so that the other versions say so
+//   DOCS_SITE_ROOT  where the site is served: "/" on a domain, "/my-package/" on GitHub Pages
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { parse } from 'vue-docgen-api'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { createHighlighter } from 'shiki'
+import { readSite } from './site.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
-const root = resolve(here, '../..')
-const out = resolve(here, '../components')
-const descriptions = JSON.parse(readFileSync(join(here, 'descriptions.json'), 'utf8'))
+const docs = resolve(here, '..')
+const root = resolve(docs, '..')
+const dataDir = join(docs, 'data')
 
-const categories = {
-  Content: 'Text content, typography and code.',
-  Data: 'Tables, lists and data loading.',
-  Display: 'Cards, badges, accordions and other ways to show content.',
-  Feedback: 'Alerts, toasts, progress and banners.',
-  Form: 'Inputs, rich inputs and form helpers.',
-  Layout: 'Page structure and application shell.',
-  Medias: 'Images, video, audio and galleries.',
-  Navigation: 'Tabs, pagination, trees, palettes and links.',
-  Overlay: 'Dialogs, drawers, popovers, menus and tooltips.',
-  Utility: 'Small helpers: theme, share, countdown.',
+const highlighter = await createHighlighter({
+  themes: ['github-light', 'github-dark'],
+  langs: ['jsonc'],
+})
+
+// One block of the theme of the site: the colors are CSS variables, light and dark.
+const highlight = async (code) =>
+  highlighter
+    .codeToHtml(code, {
+      lang: 'jsonc',
+      themes: { light: 'github-light', dark: 'github-dark' },
+      defaultColor: false,
+    })
+    .replace('<pre class="shiki', '<pre class="long-value shiki')
+
+const options = {
+  version: process.env.DOCS_VERSION,
+  latest: process.env.DOCS_LATEST ?? '',
+  siteRoot: process.env.DOCS_SITE_ROOT ?? '/',
+}
+const {
+  site,
+  banner,
+  manifest,
+  version,
+  repositoryUrl,
+  releasesUrl,
+  issuesUrl,
+  host,
+} = readSite(root, { dataDir, ...options })
+
+// 1. What this package alone can write.
+let pages = new Map()
+let note = ''
+// The folders of pages whose group of the menu the package writes itself, in docs/astro.extend.mjs
+let skipMenu = []
+const hook = join(docs, 'scripts/pages.mjs')
+if (existsSync(hook)) {
+  const result = await (
+    await import(pathToFileURL(hook).href)
+  ).default({
+    root,
+    dataDir,
+    site,
+    banner,
+    highlight,
+    ...options,
+  })
+  pages = result.pages
+  note = result.note ?? ''
+  skipMenu = result.skipMenu ?? []
 }
 
-// In a code span only the pipe has to be escaped.
-const code = (text) =>
-  String(text ?? '')
-    .replace(/\|/g, '\\|')
-    .replace(/\n/g, ' ')
-// In plain text Markdown would read < and { as HTML or as a Vue expression.
-const escapeCell = (text) =>
-  String(text ?? '')
-    .replace(/\|/g, '\\|')
-    .replace(/\n/g, ' ')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/\{/g, '&#123;')
-    .replace(/\}/g, '&#125;')
-
-// The `//` comment lines written above each prop are its description.
-function propComments(source) {
-  const start = source.indexOf('defineProps({')
-  const comments = {}
-
-  if (-1 === start) {
-    return comments
+// 2. The guides.
+const guides = join(dataDir, 'guides')
+if (existsSync(guides)) {
+  for (const file of readdirSync(guides).filter((f) => f.endsWith('.md'))) {
+    pages.set(`guides/${file}`, readFileSync(join(guides, file), 'utf8'))
   }
-
-  let pending = []
-
-  for (const line of source.slice(start).split('\n').slice(1)) {
-    const comment = /^ {4}\/\/\s?(.*)$/.exec(line)
-    const prop = /^ {4}(\w+)\s*[:,]/.exec(line)
-
-    if (comment) {
-      pending.push(comment[1])
-    } else if (prop) {
-      comments[prop[1]] = pending.join(' ')
-      pending = []
-    } else if (/^ {2}\}\)/.test(line)) {
-      break
-    } else {
-      pending = []
-    }
-  }
-
-  return comments
 }
 
-function exportsOf(category) {
-  const index = readFileSync(join(root, 'src', category, 'index.ts'), 'utf8')
-
-  return [...index.matchAll(/export \{ default as (\w+) \} from '\.\/([\w-]+\.vue)'/g)].map((match) => ({
-    name: match[1],
-    file: join(root, 'src', category, match[2]),
-  }))
+// 3. The home page, unless the package wrote its own.
+if (!pages.has('index.md') && existsSync(join(dataDir, 'index.md'))) {
+  pages.set('index.md', readFileSync(join(dataDir, 'index.md'), 'utf8'))
 }
+if (!pages.has('index.md')) {
+  pages.set(
+    'index.md',
+    `---
+title: Documentation
+description: ${String(site.description ?? '').replaceAll(':', ' -')}
+${banner}---
 
-function usage(name, props) {
-  const required = (props ?? []).filter((prop) => prop.required)
-  const attributes = required
-    .map((prop) => ('string' === prop.type?.name ? `${prop.name}="…"` : `:${prop.name}="…"`))
-    .join(' ')
+![${site.title}](../../assets/banner.png)
 
-  return `<${name}${attributes ? ` ${attributes}` : ''} />`
-}
+${site.description ?? ''}
 
-rmSync(out, { recursive: true, force: true })
-mkdirSync(out, { recursive: true })
+## Install
 
-const sidebar = []
-let total = 0
+\`\`\`bash
+npm install ${manifest.name}
+\`\`\`
 
-for (const [category, summary] of Object.entries(categories)) {
-  const dir = join(out, category.toLowerCase())
+This is the documentation of version **${version}**.
 
-  mkdirSync(dir, { recursive: true })
+## Links
 
-  const items = []
-
-  for (const { name, file } of exportsOf(category).sort((a, b) => a.name.localeCompare(b.name))) {
-    const doc = await parse(file)
-    const comments = propComments(readFileSync(file, 'utf8'))
-    const lines = [`# ${name}`, '', descriptions[name] ?? `A component of the ${category} category.`, '']
-
-    lines.push('```ts', `import { ${name} } from '@zairakai/vue-components/${category}'`, '```', '')
-    lines.push('## Usage', '', '```vue', usage(name, doc.props), '```', '')
-
-    // A live example, when there is one in docs/examples. It is the real component with the styles of
-    // mithril-scss, and the code shown is the file itself, so the two cannot differ.
-    if (existsSync(join(here, '../examples', `${name}.vue`))) {
-      lines.push(
-        '## Example',
-        '',
-        '<script setup>',
-        `import Demo from '../../examples/${name}.vue'`,
-        '</script>',
-        '',
-        '<div class="zk-demo vp-raw"><Demo /></div>',
-        '',
-        `<<< @/examples/${name}.vue`,
-        ''
-      )
-    }
-
-    if (doc.props?.length) {
-      lines.push('## Props', '', '| Name | Type | Default | Description |', '| :--- | :--- | :--- | :--- |')
-
-      for (const prop of doc.props) {
-        const def = prop.defaultValue ? `\`${code(prop.defaultValue.value)}\`` : prop.required ? 'required' : ''
-
-        lines.push(
-          `| \`${prop.name}\` | \`${code(prop.type?.name ?? '')}\` | ${def} | ${escapeCell(prop.description || comments[prop.name])} |`
-        )
-      }
-
-      lines.push('')
-    }
-
-    if (doc.events?.length) {
-      lines.push('## Events', '', '| Name | Description |', '| :--- | :--- |')
-      doc.events.forEach((event) => lines.push(`| \`${event.name}\` | ${escapeCell(event.description)} |`))
-      lines.push('')
-    }
-
-    if (doc.slots?.length) {
-      lines.push('## Slots', '', '| Name | Description |', '| :--- | :--- |')
-      doc.slots.forEach((slot) => lines.push(`| \`${code(slot.name)}\` | ${escapeCell(slot.description)} |`))
-      lines.push('')
-    }
-
-    lines.push('See [Theming](/theming) for the class hooks and the `data-*` state of the components.', '')
-    writeFileSync(join(dir, `${name}.md`), lines.join('\n'))
-    items.push({ text: name, link: `/components/${category.toLowerCase()}/${name}` })
-    total += 1
-  }
-
-  writeFileSync(
-    join(dir, 'index.md'),
-    [
-      `# ${category}`,
-      '',
-      summary,
-      '',
-      ...items.map((item) =>
-        `- [${item.text}](${item.link}) ${descriptions[item.text]?.split('. ')[0] ?? ''}`.trimEnd()
-      ),
-      '',
-    ].join('\n')
+- [Source code on ${host}](${repositoryUrl})
+- [The package on npm](https://www.npmjs.com/package/${manifest.name})
+- [Releases](${releasesUrl})
+- [Report a problem](${issuesUrl})
+`,
   )
-  sidebar.push({ text: category, collapsed: true, link: `/components/${category.toLowerCase()}/`, items })
 }
 
-writeFileSync(
-  join(out, 'index.md'),
-  [
-    '# Components',
-    '',
-    `${total} components in ${sidebar.length} categories.`,
-    '',
-    ...sidebar.map((group) => `- [${group.text}](${group.link}): ${categories[group.text]}`),
-    '',
-  ].join('\n')
+// The pages and the assets are generated: nothing of it is committed.
+const content = join(docs, 'src/content/docs')
+rmSync(content, { recursive: true, force: true })
+for (const [name, text] of pages) {
+  mkdirSync(dirname(join(content, name)), { recursive: true })
+  writeFileSync(join(content, name), text)
+}
+
+// The menu: one group for each folder of pages, in this order.
+const order = ['guides', 'project', 'tools', 'reference']
+const folders = new Set(
+  [...pages.keys()]
+    .filter((n) => n.includes('/'))
+    .map((n) => n.split('/')[0])
+    .filter((folder) => !skipMenu.includes(folder)),
 )
-writeFileSync(resolve(here, '../.vitepress/sidebar.generated.json'), JSON.stringify(sidebar, null, 2))
-console.log(`${total} component pages written`)
+site.sidebar = [...folders]
+  .sort((a, b) => order.indexOf(a) - order.indexOf(b))
+  .map((directory) => ({
+    label: directory.charAt(0).toUpperCase() + directory.slice(1),
+    directory,
+  }))
+writeFileSync(join(docs, 'src/site.json'), `${JSON.stringify(site, null, 2)}\n`)
+
+mkdirSync(join(docs, 'src/assets'), { recursive: true })
+mkdirSync(join(docs, 'public'), { recursive: true })
+cpSync(join(root, 'assets/banner.png'), join(docs, 'src/assets/banner.png'))
+cpSync(join(root, 'assets/icon.svg'), join(docs, 'src/assets/icon.svg'))
+cpSync(join(root, 'assets/icon.svg'), join(docs, 'public/favicon.svg'))
+
+console.log(
+  `${pages.size} pages${note ? `, ${note}` : ''}, version ${site.version}`,
+)
