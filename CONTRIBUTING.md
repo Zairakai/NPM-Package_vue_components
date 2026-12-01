@@ -23,12 +23,12 @@
 
 | Type | Guidelines |
 | :--- | :--- |
-| **🐛 Bug Reports** | Use the issue template. Include minimal reproduction steps, expected vs actual behavior, Vue/Node.js versions. |
-| **✨ Feature Requests** | Describe the use case. Must fit the scope (Form, Layout, Content, Medias components). |
-| **📝 Form Components** | In `src/Form/`. Support `v-model`, `label`, disabled, and validation states. Export from `src/Form/index.ts`. |
-| **🏛️ Layout Components** | In `src/Layout/`. Keep slot-based and responsive. No fixed dimensions. Export from `src/Layout/index.ts`. |
-| **📄 Content / Media** | In `src/Content/` or `src/Medias/`. Keep semantic HTML output. Follow WAI-ARIA guidelines. |
-| **📦 Types & Exports** | Keep `src/index.ts` exports stable. Breaking changes require major version bump. |
+| **Bug Reports** | Use the issue template. Include minimal reproduction steps, expected vs actual behavior, Vue/Node.js versions. |
+| **Feature Requests** | Describe the use case. Must fit the scope (Form, Layout, Content, Medias components). |
+| **Form Components** | In `src/Form/`. Support `v-model`, `label`, disabled, and validation states. Export from `src/Form/index.ts`. |
+| **Layout Components** | In `src/Layout/`. Keep slot-based and responsive. No fixed dimensions. Export from `src/Layout/index.ts`. |
+| **Content / Media** | In `src/Content/` or `src/Medias/`. Keep semantic HTML output. Follow WAI-ARIA guidelines. |
+| **Types & Exports** | Keep `src/index.ts` exports stable. Breaking changes require major version bump. |
 
 ---
 
