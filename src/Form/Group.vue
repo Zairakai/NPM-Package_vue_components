@@ -21,6 +21,7 @@ const computedClasses = computed(() => {
   if (props.name && props.errors[props.name]) {
     classes += ' error'
   }
+
   return classes.trim()
 })
 </script>
